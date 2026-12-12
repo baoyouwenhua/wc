@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#00c3a0">
+<title>学霸对战</title>
+<style>
+  :root { --main:#00c3a0; --main-d:#00a88b; --orange:#ff7a45; --red:#ef4444;
+    --bg:#f4f6f8; --sub:#8a94a6; --line:#eef1f4; --shadow:0 6px 20px rgba(0,80,60,.08); --tab:64px; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:#22313f; font-size:15px; line-height:1.55; margin:0; }
+  button { font-family:inherit; cursor:pointer; border:0; background:none; color:inherit; }
+  input,textarea,select { font-family:inherit; font-size:15px; }
+  .app { max-width:480px; margin:0 auto; min-height:100vh; background:var(--bg); padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom)); }
+  .head { background:linear-gradient(160deg,#00d4b1,#00b896 75%); padding:12px 16px 60px; color:#fff; }
+  .head .row { display:flex; align-items:center; gap:8px; }
+  .head .logo { font-size:19px; font-weight:900; letter-spacing:1px; }
+  .grade-btn { margin-left:auto; background:rgba(255,255,255,.22); border-radius:16px; padding:5px 12px; font-size:12.5px; font-weight:700; color:#fff; }
+  .avatar { width:36px; height:36px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:17px; }
+  .searchbar { margin-top:12px; background:#fff; border-radius:22px; display:flex; align-items:center; padding:11px 16px; color:#9aa8b8; font-size:14px; gap:8px; box-shadow:0 4px 14px rgba(0,60,50,.12); }
+  .camera-fab { position:relative; margin-top:-48px; text-align:center; z-index:5; }
+  .camera-fab button { width:100px; height:100px; border-radius:50%; background:linear-gradient(160deg,#ffd54d,#ffb020); color:#5a3a00; font-size:14px; font-weight:900; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; box-shadow:0 10px 26px rgba(255,170,30,.45); border:5px solid #fff; }
+  .camera-fab .ci { font-size:28px; line-height:1; }
+  .view { display:none; padding:0 16px 22px; }
+  .view.active { display:block; animation:fade .2s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none} }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .duo .card { cursor:pointer; text-align:center; padding:18px 8px; }
+  .duo .card:active { transform:scale(.97); }
+  .card { background:#fff; border-radius:16px; padding:14px; box-shadow:var(--shadow); margin-top:12px; }
+  .card .ico { font-size:30px; }
+  .card .t { font-weight:900; font-size:15px; margin-top:6px; }
+  .card .d { font-size:11px; color:var(--sub); margin-top:2px; }
+  .card.big { display:flex; gap:14px; align-items:center; cursor:pointer; }
+  .card.big:active { transform:scale(.985); }
+  .card.big .grow { flex:1; }
+  .card.big .arrow { color:#c3ccd6; font-size:18px; }
+  .pk-banner { background:linear-gradient(135deg,#ff9a3d,#ff6a3d); color:#fff; border-radius:18px; padding:18px 18px 16px; box-shadow:0 10px 24px rgba(255,120,50,.35); cursor:pointer; }
+  .pk-banner:active { transform:scale(.985); }
+  .pk-banner h2 { margin:0; font-size:18px; font-weight:900; }
+  .pk-banner p { margin:4px 0 0; font-size:12px; opacity:.92; }
+  .pk-modes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .pk-modes .m { background:#fff; border-radius:14px; padding:14px 4px; text-align:center; box-shadow:var(--shadow); cursor:pointer; }
+  .pk-modes .m:active { transform:scale(.96); }
+  .pk-modes .m .ico { font-size:24px; }
+  .pk-modes .m .t { font-size:12px; font-weight:700; margin-top:4px; }
+  .btn { background:var(--main); color:#fff; font-weight:700; padding:12px; border-radius:12px; width:100%; font-size:15px; margin-top:10px; }
+  .btn:disabled { opacity:.5; }
+  .btn.gray { background:#8a93a5; }
+  .btn.small { padding:8px; font-size:13px; margin-top:6px; width:auto; }
+  .btn:active { transform:scale(.98); }
+  textarea { width:100%; min-height:90px; border:1px solid var(--line); border-radius:12px; padding:10px; resize:vertical; background:#fff; }
+  .tip { font-size:11.5px; color:var(--sub); margin-top:6px; line-height:1.5; }
+  .item { background:#fff; border-radius:12px; padding:10px 12px; margin-top:8px; box-shadow:var(--shadow); font-size:13px; white-space:pre-wrap; word-break:break-all; }
+  .item.me { background:#e8faf6; }
+  .err { color:var(--red); font-size:12.5px; margin-top:6px; }
+  .stat-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .stat { background:#fff; border-radius:14px; padding:12px 8px; text-align:center; box-shadow:var(--shadow); }
+  .stat .v { font-size:20px; font-weight:800; color:var(--main-d); }
+  .stat .k { font-size:10.5px; color:var(--sub); margin-top:2px; }
+  .tabbar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; height:var(--tab); display:flex; background:rgba(255,255,255,.97); border-top:1px solid var(--line); z-index:40; padding-bottom:env(safe-area-inset-bottom); }
+  .tabbar button { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:#9aa3b2; font-size:11px; font-weight:600; }
+  .tabbar button .ti { font-size:20px; }
+  .tabbar button.active { color:var(--main-d); }
+  .toast { position:fixed; left:50%; bottom:calc(var(--tab) + 20px); transform:translateX(-50%); background:#22313f; color:#fff; padding:9px 16px; border-radius:20px; font-size:12.5px; z-index:99; opacity:0; transition:opacity .25s; pointer-events:none; max-width:82%; text-align:center; }
+  .toast.show { opacity:.92; }
+  img.preview { width:100%; border-radius:12px; margin-top:8px; display:none; }
+  .q-card { background:#fff; border-radius:16px; padding:20px 16px; box-shadow:var(--shadow); margin-top:12px; text-align:center; }
+  .q-card .q { font-size:20px; font-weight:900; line-height:1.5; }
+  .q-card .sub { font-size:12px; color:var(--sub); margin-top:6px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .opt { background:#f6f8fa; border-radius:12px; padding:14px 8px; font-size:16px; font-weight:700; cursor:pointer; border:2px solid transparent; }
+  .opt:active { transform:scale(.97); }
+  .opt.right { background:#e8f8ef; border-color:#22c55e; }
+  .opt.wrong { background:#fdeaea; border-color:var(--red); }
+  .timer { text-align:center; font-size:26px; font-weight:900; color:var(--orange); margin-top:10px; font-variant-numeric:tabular-nums; }
+  .vs-bar { display:flex; justify-content:space-around; background:#fff; border-radius:14px; padding:10px; box-shadow:var(--shadow); margin-top:12px; font-weight:800; }
+  .grade-sheet { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:80; display:none; align-items:flex-end; }
+  .grade-sheet.show { display:flex; }
+  .grade-sheet .sheet { background:#fff; border-radius:20px 20px 0 0; width:100%; max-width:480px; margin:0 auto; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .g-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+  .g-grid button { background:#f6f8fa; border-radius:10px; padding:11px 4px; font-size:13px; font-weight:700; }
+  .g-grid button.sel { background:var(--main); color:#fff; }
+  .board-wrap { background:#fff; border-radius:16px; padding:12px; box-shadow:var(--shadow); margin-top:10px; display:flex; justify-content:center; }
+  #board { touch-action:manipulation; }
+  .game-status { text-align:center; font-weight:700; margin-top:10px; font-size:14.5px; }
+  .rank-item { display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .rank-item .no { width:24px; font-weight:800; color:var(--sub); text-align:center; }
+  .rank-item .no.top { color:var(--orange); }
+  .rank-item .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rank-item .sc { font-weight:800; color:var(--main-d); }
+  .role-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .role-row button { background:#f6f8fa; border-radius:10px; padding:11px 4px; font-size:13.5px; font-weight:700; }
+  .role-row button.sel { background:var(--main); color:#fff; }
+  .in { width:100%; border:1px solid var(--line); border-radius:10px; padding:11px; margin-top:8px; background:#fff; }
+  /* 隐藏 file input：不能用 display:none，否则 iOS 部分版本无法唤起相机 */
+  .file-hidden { position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0; }
+  /* ===== 微信气泡聊天 ===== */
+  #view-chat { padding:0; background:#ededed; }
+  #view-chat.active { display:flex; flex-direction:column; height:calc(100vh - var(--tab)); height:calc(100vh - var(--tab) - env(safe-area-inset-bottom)); }
+  .chat-head { flex-shrink:0; position:relative; text-align:center; padding:12px 64px 10px; background:#f7f7f7; border-bottom:1px solid #e0e0e0; }
+  .chat-head .nm { font-size:16.5px; font-weight:800; color:#191919; }
+  .chat-head .st { font-size:11px; color:#9aa8b8; margin-top:2px; }
+  .chat-clear { position:absolute; right:10px; top:15px; font-size:12px; color:#8a94a6; padding:5px 9px; background:#ececec; border-radius:14px; }
+  #chatLog { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 0 10px; }
+  .chat-row { display:flex; align-items:flex-start; gap:8px; margin:0 14px 14px; }
+  .chat-row.me { flex-direction:row-reverse; }
+  .c-avatar { width:38px; height:38px; border-radius:7px; flex-shrink:0; display:grid; place-items:center; font-size:21px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .c-bubble { position:relative; max-width:72%; padding:10px 13px; border-radius:10px; font-size:15px; line-height:1.55; word-break:break-all; white-space:pre-wrap; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .chat-row.ai .c-bubble { background:#fff; color:#191919; border-top-left-radius:3px; }
+  .chat-row.me .c-bubble { background:#95ec69; color:#111; border-top-right-radius:3px; }
+  .chat-row.ai .c-bubble::before { content:""; position:absolute; left:-5px; top:11px; border-top:5px solid transparent; border-bottom:5px solid transparent; border-right:5px solid #fff; }
+  .chat-row.me .c-bubble::before { content:""; position:absolute; right:-5px; top:11px; border-top:5px solid transparent; border-bottom:5px solid transparent; border-left:5px solid #95ec69; }
+  .chat-empty { text-align:center; color:#9aa8b8; font-size:13.5px; margin-top:56px; line-height:2.1; }
+  .typing { display:inline-flex; align-items:center; gap:5px; padding:4px 2px; }
+  .typing i { width:7px; height:7px; border-radius:50%; background:#c0c0c0; animation:tyblink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay:.18s; }
+  .typing i:nth-child(3) { animation-delay:.36s; }
+  @keyframes tyblink { 0%,70%,100% { opacity:.3; transform:translateY(0); } 35% { opacity:1; transform:translateY(-3px); } }
+  .chat-inputbar { flex-shrink:0; display:flex; align-items:flex-end; gap:8px; padding:8px 10px; background:#f7f7f7; border-top:1px solid #e0e0e0; }
+  .chat-inputbar textarea { flex:1; min-height:38px; max-height:110px; margin:0; padding:9px 12px; border:1px solid #dcdcdc; border-radius:6px; background:#fff; resize:none; line-height:1.4; }
+  .wx-send { flex-shrink:0; height:38px; padding:0 18px; background:#07c160; color:#fff; font-size:14.5px; font-weight:700; border-radius:6px; }
+  .wx-send:disabled { opacity:.5; }
+  /* ===== 作业帮式拍照搜题 ===== */
+  .zyb-hero { background:linear-gradient(160deg,#3a7afe,#2b5be0); margin:0 -16px; padding:16px 18px 20px; color:#fff; }
+  .zyb-title { font-size:19px; font-weight:900; letter-spacing:.5px; }
+  .zyb-sub { font-size:12px; opacity:.85; margin-top:3px; }
+  .zyb-frame { position:relative; background:#fff; border-radius:16px; margin-top:12px; height:220px; display:grid; place-items:center; overflow:hidden; box-shadow:0 8px 20px rgba(15,50,140,.28); }
+  .zyb-frame img.preview { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; margin:0; display:none; }
+  .zyb-empty { text-align:center; color:#8a94a6; padding:0 20px; }
+  .zyb-corner { position:absolute; width:28px; height:28px; border:3.5px solid #3a7afe; }
+  .zyb-corner.tl { top:14px; left:14px; border-right:0; border-bottom:0; border-radius:8px 0 0 0; }
+  .zyb-corner.tr { top:14px; right:14px; border-left:0; border-bottom:0; border-radius:0 8px 0 0; }
+  .zyb-corner.bl { bottom:14px; left:14px; border-right:0; border-top:0; border-radius:0 0 0 8px; }
+  .zyb-corner.br { bottom:14px; right:14px; border-left:0; border-top:0; border-radius:0 0 8px 0; }
+  .zyb-empty-ico { font-size:30px; }
+  .zyb-empty-tx { font-size:12.5px; margin-top:6px; line-height:1.8; }
+  .zyb-scanning { position:absolute; inset:0; background:rgba(238,244,255,.8); display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#2b5be0; font-weight:800; font-size:13.5px; z-index:3; }
+  .zyb-scanning.show { display:flex; }
+  .zyb-scanline { position:absolute; left:5%; width:90%; height:2px; background:linear-gradient(90deg,rgba(58,122,254,0),#3a7afe,rgba(58,122,254,0)); box-shadow:0 0 14px rgba(58,122,254,.8); animation:scanmove 1.7s ease-in-out infinite; }
+  @keyframes scanmove { 0%,100% { top:10%; } 50% { top:86%; } }
+  .zyb-actions { display:flex; gap:10px; margin-top:12px; }
+  .zyb-cam { flex:2; background:linear-gradient(160deg,#ffd54d,#ffb020); color:#5a3a00; border-radius:14px; padding:14px; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 6px 16px rgba(255,170,30,.4); }
+  .zyb-cam:disabled { opacity:.6; }
+  .zyb-album { flex:1; background:rgba(255,255,255,.2); color:#fff; border-radius:14px; padding:14px 6px; font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:5px; }
+  .zyb-tips { font-size:11px; opacity:.82; margin-top:10px; text-align:center; }
+  .zyb-card-tt { font-weight:800; font-size:13.5px; margin-bottom:2px; }
+  .zyb-result { border-top:3px solid #3a7afe; }
+  .zyb-badge { display:inline-flex; align-items:center; gap:6px; background:#eaf1ff; color:#2b5be0; font-size:12.5px; font-weight:800; padding:5px 12px; border-radius:20px; }
+  .zyb-result .item { margin-top:10px; font-size:14px; line-height:1.75; background:#f8faff; }
+  .zyb-acts { display:flex; gap:10px; margin-top:12px; }
+  .zyb-act { flex:1; border:1.5px solid #dfe6f2; border-radius:10px; padding:11px; font-size:13px; font-weight:700; color:#22313f; background:#f8faff; text-align:center; }
+  .zyb-act.primary { background:#3a7afe; border-color:#3a7afe; color:#fff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="row">
+      <div class="logo">学霸对战</div>
+      <button class="grade-btn" id="gradeBtn" onclick="openGrade()">📋 一年级</button>
+      <div class="avatar" id="avatar">🐣</div>
+    </div>
+    <div class="searchbar" onclick="go('solve')">🔍 搜题目、搜知识点…</div>
+  </div>
+  <div class="camera-fab">
+    <button onclick="pickAndSolve()"><span class="ci">📷</span>拍照解题</button>
+  </div>
+
+  <div class="view active" id="view-home">
+    <div class="duo">
+      <div class="card" onclick="go('correct')"><div class="ico">✅</div><div class="t">作业检查</div><div class="d">整页作业批量批改</div></div>
+      <div class="card" onclick="go('solve')"><div class="ico">📷</div><div class="t">拍照解题</div><div class="d">难题分步讲解</div></div>
+    </div>
+    <div class="card big" onclick="go('chat')">
+      <div class="ico">🤖</div>
+      <div class="grow"><div class="t">AI 一对一答疑</div><div class="d">课内问题随时问，对话记录保留</div></div>
+      <div class="arrow">›</div>
+    </div>
+    <div class="pk-banner" onclick="go('pk')" style="margin-top:14px">
+      <h2>⚔️ 王者争霸赛</h2>
+      <p>数学速算 · 古诗词 · 单词对对碰 · 挑战电脑同学</p>
+    </div>
+    <div class="card big" onclick="go('game')">
+      <div class="ico">♟️</div>
+      <div class="grow"><div class="t">五子棋 · 人机对战</div><div class="d">15×15 棋盘，电脑会堵你的四连，赢一局 +10 分</div></div>
+      <div class="arrow">›</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="v" id="quotaLeft">50</div><div class="k">今日 AI 次数</div></div>
+      <div class="stat"><div class="v" id="myPoints">0</div><div class="k">我的积分</div></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-solve">
+    <div class="zyb-hero">
+      <div class="zyb-title">📷 拍照搜题</div>
+      <div class="zyb-sub">对准题目拍一张，AI 自动识别、分步讲解</div>
+      <div class="zyb-frame">
+        <img class="preview" id="solvePreview">
+        <div class="zyb-empty" id="zybEmpty">
+          <span class="zyb-corner tl"></span><span class="zyb-corner tr"></span><span class="zyb-corner bl"></span><span class="zyb-corner br"></span>
+          <div class="zyb-empty-ico">🔍</div>
+          <div class="zyb-empty-tx">将题目放入取景框<br>一次拍一道题，识别效果更好</div>
+        </div>
+        <div class="zyb-scanning" id="solveLoading"><div class="zyb-scanline"></div>AI 识别讲解中…</div>
+      </div>
+      <div class="zyb-actions">
+        <button class="zyb-cam" id="solveCamBtn" onclick="document.getElementById('solveFile').click()">📷 拍照搜题</button>
+        <button class="zyb-album" onclick="document.getElementById('solveAlbum').click()">🖼️ 相册选题</button>
+      </div>
+      <div class="zyb-tips">支持口算 · 应用题 · 古诗词 · 英语单词 · 课内各科题目</div>
+    </div>
+    <input type="file" id="solveFile" accept="image/*" capture="environment" class="file-hidden">
+    <input type="file" id="solveAlbum" accept="image/*" class="file-hidden">
+    <div class="card">
+      <div class="zyb-card-tt">✍️ 没有图片？手动输入题目</div>
+      <textarea id="solveText" placeholder="例如：345 + 287 = ？怎么算？"></textarea>
+      <button class="btn" id="solveBtn" onclick="startSolve()">开始讲解</button>
+    </div>
+    <div class="err" id="solveErr"></div>
+    <div id="solveOut"></div>
+  </div>
+
+  <div class="view" id="view-correct">
+    <h3 style="margin:14px 2px 8px;font-size:16px">✅ 作业检查</h3>
+    <input type="file" id="correctFile" accept="image/*" capture="environment" class="file-hidden">
+    <button class="btn gray" style="margin-top:0" onclick="document.getElementById('correctFile').click()">📷 拍一整页作业</button>
+    <img class="preview" id="correctPreview">
+    <button class="btn" id="correctBtn" onclick="startCorrect()">开始批改</button>
+    <div class="err" id="correctErr"></div>
+    <div id="correctOut"></div>
+  </div>
+
+  <div class="view" id="view-chat">
+    <div class="chat-head">
+      <button class="chat-clear" onclick="clearChat()">🗑 清空</button>
+      <div class="nm">🤖 AI 学霸老师</div>
+      <div class="st">在线 · 课内问题随时问</div>
+    </div>
+    <div id="chatLog"></div>
+    <div class="chat-inputbar">
+      <textarea id="chatInput" placeholder="问点什么，比如：一元二次方程怎么解？" rows="1"></textarea>
+      <button class="wx-send" id="chatBtn" onclick="sendChat()">发送</button>
+    </div>
+  </div>
+
+  <div class="view" id="view-pk">
+    <h3 style="margin:14px 2px 8px;font-size:16px">⚔️ 王者争霸赛</h3>
+    <div class="tip" style="margin:0 2px">当前年级：<b id="pkGrade">一年级</b> · 每局 10 题 · 限时作答 · 和电脑同学比高低 · 赢一局 +10 积分</div>
+    <div class="pk-modes">
+      <div class="m" onclick="enterPk('math')"><div class="ico">🧮</div><div class="t">数学速算</div></div>
+      <div class="m" onclick="enterPk('poem')"><div class="ico">📜</div><div class="t">古诗词</div></div>
+      <div class="m" onclick="enterPk('word')"><div class="ico">🔤</div><div class="t">单词对对碰</div></div>
+    </div>
+    <h3 style="margin:18px 2px 8px;font-size:15.5px">🏆 全站积分排行榜</h3>
+    <div class="card" id="rankBox"><div class="tip">加载中…</div></div>
+  </div>
+
+  <div class="view" id="view-quiz">
+    <div class="vs-bar"><span id="quizMe">我 0</span><span style="color:#c3ccd6">VS</span><span id="quizOpp">电脑同学 ?</span></div>
+    <div class="timer" id="quizTimer">12</div>
+    <div class="q-card"><div class="q" id="quizQ">—</div><div class="sub" id="quizNo">第 1/10 题</div></div>
+    <div class="opts" id="quizOpts"></div>
+    <div class="err" id="quizErr"></div>
+  </div>
+
+  <div class="view" id="view-game">
+    <h3 style="margin:14px 2px 8px;font-size:16px">♟️ 五子棋 · 人机对战</h3>
+    <div class="tip" style="margin:0 2px">你执黑先行，电脑会堵你的四连。赢一局 +10 积分！</div>
+    <div class="board-wrap"><canvas id="board" width="375" height="375"></canvas></div>
+    <div class="game-status" id="gameStatus">轮到你落子（黑棋）</div>
+    <button class="btn" onclick="resetGame()">重新开局</button>
+    <div class="tip" id="gameResult"></div>
+  </div>
+
+  <div class="view" id="view-forum">
+    <h3 style="margin:14px 2px 8px;font-size:16px">💬 学习论坛</h3>
+    <div class="card">
+      <input type="text" id="postTitle" placeholder="帖子标题" maxlength="30" class="in" style="margin-top:0">
+      <textarea id="postBody" placeholder="说点什么…（提问、学习方法、打卡都可以）" maxlength="500" style="min-height:80px"></textarea>
+      <button class="btn" id="postBtn" onclick="submitPost()">发布帖子</button>
+      <div class="err" id="postErr"></div>
+      <div class="tip">友善发言，勿留联系方式；帖子全站可见</div>
+    </div>
+    <div id="forumList"></div>
+  </div>
+
+  <div class="view" id="view-mine">
+    <h3 style="margin:14px 2px 8px;font-size:16px">👤 我的</h3>
+    <div class="card" id="accountCard"></div>
+    <h3 style="margin:18px 2px 8px;font-size:15.5px">📖 错题本</h3>
+    <div id="mistakeList"></div>
+    <button class="btn gray" onclick="clearMistakes()">清空错题本</button>
+    <div class="tip" style="margin-top:16px">公益版 · 全部免费 · 今日已用 <b id="quotaUsed">0</b>/50 次 · 数据库：Supabase</div>
+  </div>
+
+  <div class="tabbar">
+    <button class="active" data-v="home" onclick="go('home')"><span class="ti">🏠</span>首页</button>
+    <button data-v="pk" onclick="go('pk')"><span class="ti">⚔️</span>争霸</button>
+    <button data-v="chat" onclick="go('chat')"><span class="ti">🤖</span>答疑</button>
+    <button data-v="forum" onclick="go('forum')"><span class="ti">💬</span>论坛</button>
+    <button data-v="mine" onclick="go('mine')"><span class="ti">👤</span>我的</button>
+  </div>
+
+  <div class="grade-sheet" id="gradeSheet" onclick="if(event.target===this)closeGrade()">
+    <div class="sheet">
+      <b>选择年级</b>
+      <div class="g-grid" id="gGrid"></div>
+      <button class="btn" onclick="closeGrade()">确定</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ================= 配置 ================= */
+var ZHIPU_KEY = "0f17a491e69f4fd6a9937d8971616ae5.4mMLGYq659TfgJEe";
+var ZHIPU_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+var DAILY_LIMIT = 50;
+var GRADES = ["学前","一年级","二年级","三年级","四年级","五年级","六年级","初一","初二","初三"];
+var ROLES = {student:"学生",parent:"家长",teacher:"老师"};
+var ROLE_ICONS = {student:"🐣",parent:"🧑‍🍼",teacher:"🎓"};
+var SB_URL = "https://gklxkyznfegslkgefzas.supabase.co";
+var SB_KEY = "sb_publishable_1DNkeFcclVSVM19I6Q2AsA__DAIVlfg";
+var ADMIN_DELETE_PWD = "1108";
+
+/* ================= Supabase 基础 ================= */
+function sbHeaders(extra){
+  var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};
+  if(extra) for(var k in extra) h[k]=extra[k];
+  return h;
+}
+function sbGet(path){ return fetch(SB_URL+"/rest/v1/"+path,{headers:sbHeaders()}).then(function(r){ if(!r.ok) throw new Error("数据库读取失败 "+r.status); return r.json(); }); }
+function sbUpsert(table,row){
+  return fetch(SB_URL+"/rest/v1/"+table,{
+    method:"POST",
+    headers:sbHeaders({"Prefer":"resolution=merge-duplicates,return=minimal"}),
+    body:JSON.stringify(row)
+  }).then(function(r){ if(!r.ok) throw new Error("数据库写入失败 "+r.status); });
+}
+
+/* ================= 工具 ================= */
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._tm); t._tm=setTimeout(function(){t.classList.remove("show");},2200); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function localGet(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v===null?d:v; }catch(e){ return d; } }
+function localSet(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+function hashPwd(s){ var h=5381,i; for(i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return "h"+(h>>>0).toString(36); }
+
+/* ================= 账号系统（昵称+密码+身份+年级） ================= */
+var account=null; // {name,role}
+function getUserKey(){
+  return account?("acc_"+account.name):("guest_"+(localStorage.getItem("guestKey")||(localStorage.setItem("guestKey",String(Date.now())+"_"+Math.floor(Math.random()*1e6)),localStorage.getItem("guestKey"))));
+}
+function saveAccount(a){ localStorage.setItem("account",JSON.stringify(a)); account=a; }
+function renderAccountCard(){
+  var box=document.getElementById("accountCard");
+  if(account){
+    box.innerHTML=
+      '<div style="display:flex;align-items:center;gap:12px">'+
+      '<div style="font-size:34px">'+(ROLE_ICONS[account.role]||"🐣")+'</div>'+
+      '<div><b style="font-size:16px">'+esc(account.name)+'</b>'+
+      '<div class="tip" style="margin:2px 0 0">'+ROLES[account.role]+" · "+GRADES[getGrade()]+" · 数据云端同步中 ✓</div></div></div>"+
+      '<button class="btn gray" onclick="syncNow()">立即同步</button>'+
+      '<button class="btn gray" onclick="logout()">退出登录</button>';
+    document.getElementById("avatar").textContent=ROLE_ICONS[account.role]||"🐣";
+  } else {
+    box.innerHTML=
+      '<b>注册 / 登录</b>'+
+      '<div class="tip" style="margin-top:4px">注册后：积分、错题本、对话记录存进你的数据库，换设备输同样账号密码即可找回；积分进全站排行榜。</div>'+
+      '<input class="in" id="accName" placeholder="昵称（作为账号，2~12个字）" maxlength="12">'+
+      '<input class="in" id="accPwd" type="password" placeholder="密码（自设，至少4位）" maxlength="20">'+
+      '<div class="tip" style="margin-top:10px">我的身份：</div>'+
+      '<div class="role-row" id="roleRow">'+
+      '<button data-r="student" class="sel">🐣 学生</button>'+
+      '<button data-r="parent">🧑‍🍼 家长</button>'+
+      '<button data-r="teacher">🎓 老师</button></div>'+
+      '<div class="tip" style="margin-top:10px">我的年级（注册后可随时在顶部切换）：<b id="accGrade">'+GRADES[getGrade()]+'</b> <button class="btn small" style="background:#f0f3f6;color:#22313f" onclick="openGrade()">选年级</button></div>'+
+      '<button class="btn" id="accBtn" onclick="registerOrLogin()">注册并登录</button>'+
+      '<div class="err" id="accErr"></div>';
+    document.getElementById("roleRow").addEventListener("click",function(e){
+      var b=e.target.closest("button"); if(!b) return;
+      document.querySelectorAll("#roleRow button").forEach(function(x){x.classList.remove("sel");});
+      b.classList.add("sel");
+    });
+    document.getElementById("avatar").textContent="🐣";
+  }
+}
+function setRoleFromUI(){
+  var sel=document.querySelector("#roleRow button.sel");
+  return sel?sel.getAttribute("data-r"):"student";
+}
+function registerOrLogin(){
+  var name=(document.getElementById("accName").value||"").trim();
+  var pwd=document.getElementById("accPwd").value||"";
+  var err=document.getElementById("accErr"), btn=document.getElementById("accBtn");
+  err.textContent="";
+  if(name.length<2){ err.textContent="昵称至少 2 个字"; return; }
+  if(pwd.length<4){ err.textContent="密码至少 4 位"; return; }
+  var role=setRoleFromUI(), grade=getGrade();
+  btn.disabled=true; btn.textContent="连接数据库…";
+  sbGet("user_data?user_key=eq."+encodeURIComponent("acc_"+name)).then(function(rows){
+    if(rows.length){
+      // 老账号：校验密码
+      if(rows[0].pwd!==hashPwd(pwd)){ throw new Error("这个昵称已被注册，密码不对"); }
+      account=null; saveAccount({name:name,role:rows[0].role||role});
+      if(rows[0].grade!==undefined&&rows[0].grade!==null&&GRADES[rows[0].grade]) setGrade(rows[0].grade);
+      afterLogin(name,rows[0].role||role);
+    } else {
+      // 新账号：注册
+      account=null; saveAccount({name:name,role:role});
+      return sbUpsert("user_data",{user_key:getUserKey(),nickname:name,pwd:hashPwd(pwd),role:role,grade:grade,points:0,mistakes:[],chat:[],updated_at:Date.now()})
+        .then(function(){ afterLogin(name,role); toast("注册成功，欢迎你，"+name+"！"); });
+    }
+  }).catch(function(e){
+    err.textContent=e.message;
+  }).then(function(){ btn.disabled=false; btn.textContent="注册并登录"; });
+}
+function afterLogin(name,role){
+  renderAccountCard();
+  document.getElementById("gradeBtn").textContent="📋 "+GRADES[getGrade()];
+  document.getElementById("pkGrade").textContent=GRADES[getGrade()];
+  renderGradeGrid();
+  loadUserData();
+  if(document.getElementById("view-mine").classList.contains("active")) renderMistakes();
+}
+function logout(){
+  if(!confirm("退出登录？（数据都在云端，下次登录自动找回）")) return;
+  localStorage.removeItem("account"); account=null;
+  localStorage.removeItem("points"); localStorage.removeItem("mistakes"); localStorage.removeItem("chatHis");
+  refreshStats(); renderChat(); renderAccountCard(); renderMistakes(); toast("已退出");
+}
+function syncNow(){ saveUserData(); setTimeout(loadUserData,500); toast("已同步 ✓"); }
+
+/* ================= 个人数据同步（积分/错题/对话） ================= */
+function saveUserData(){
+  var row={
+    user_key:getUserKey(),
+    nickname:account?account.name:"游客",
+    role:account?account.role:"student",
+    grade:getGrade(),
+    points:getPoints(),
+    mistakes:localGet("mistakes",[]),
+    chat:localGet("chatHis",[]),
+    updated_at:Date.now()
+  };
+  if(!account) row.pwd="";
+  clearTimeout(saveUserData._tm);
+  saveUserData._tm=setTimeout(function(){ sbUpsert("user_data",row).catch(function(e){ console.warn("同步失败:",e.message); }); },800);
+}
+function loadUserData(){
+  sbGet("user_data?user_key=eq."+encodeURIComponent(getUserKey())).then(function(rows){
+    if(!rows.length) return;
+    var d=rows[0];
+    if((d.points||0)>getPoints()) localStorage.setItem("points",String(d.points));
+    var merge=function(localKey,cloudArr,uniq){
+      var local=localGet(localKey,[]), seen={}, out=[];
+      local.concat(cloudArr||[]).forEach(function(x){
+        var k=uniq(x); if(k!==null&&!seen[k]){ seen[k]=1; out.push(x); }
+      });
+      out.sort(function(a,b){return (b.time||0)-(a.time||0);});
+      localSet(localKey,out.slice(0,200));
+    };
+    merge("mistakes",d.mistakes,function(x){ return x.q+"|"+x.time; });
+    merge("chatHis",d.chat,function(x){ return x.role+"|"+x.text.slice(0,40)+"|"+(x.time||0); });
+    refreshStats(); renderChat();
+    if(document.getElementById("view-mine").classList.contains("active")) renderMistakes();
+    if(account) toast("云端数据已同步 ✓");
+  }).catch(function(e){ console.warn("云端读取失败:",e.message); });
+}
+
+/* ================= 年级 ================= */
+function getGrade(){ var g=parseInt(localStorage.getItem("grade")||"1",10); return (g>=0&&g<=9)?g:1; }
+function openGrade(){ renderGradeGrid(); document.getElementById("gradeSheet").classList.add("show"); }
+function closeGrade(){ document.getElementById("gradeSheet").classList.remove("show"); }
+function setGrade(g){
+  localStorage.setItem("grade",String(g));
+  document.getElementById("gradeBtn").textContent="📋 "+GRADES[g];
+  document.getElementById("pkGrade").textContent=GRADES[g];
+  renderGradeGrid();
+  var ag=document.getElementById("accGrade"); if(ag) ag.textContent=GRADES[g];
+  saveUserData();
+}
+function renderGradeGrid(){
+  var g=getGrade(), html="";
+  GRADES.forEach(function(name,i){ html+='<button class="'+(i===g?"sel":"")+'" onclick="setGrade('+i+')">'+name+"</button>"; });
+  document.getElementById("gGrid").innerHTML=html;
+}
+
+/* ================= 积分 / 限次 ================= */
+function getPoints(){ return parseInt(localStorage.getItem("points")||"0",10)||0; }
+function addPoints(n){ localStorage.setItem("points",String(getPoints()+n)); refreshStats(); saveUserData(); }
+function refreshStats(){ document.getElementById("myPoints").textContent=getPoints(); }
+var aiCount=0;
+try{ var s=JSON.parse(localStorage.getItem("aiQuota")||"{}"); if(s.day===new Date().toDateString()) aiCount=s.n||0; }catch(e){}
+function saveQuota(){
+  localStorage.setItem("aiQuota",JSON.stringify({day:new Date().toDateString(),n:aiCount}));
+  document.getElementById("quotaLeft").textContent=Math.max(0,DAILY_LIMIT-aiCount);
+  document.getElementById("quotaUsed").textContent=aiCount;
+}
+function useQuota(){ if(aiCount>=DAILY_LIMIT) throw new Error("今天 AI 次数用完啦（50 次/天）"); aiCount++; saveQuota(); }
+
+/* ================= 图片压缩 / AI 调用 ================= */
+function compressImage(file,maxSide){
+  maxSide=maxSide||1280;
+  return new Promise(function(res,rej){
+    var img=new Image();
+    img.onload=function(){
+      var w=img.width,h=img.height;
+      if(Math.max(w,h)>maxSide){ var r=maxSide/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
+      var c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      var q=0.7,d=c.toDataURL("image/jpeg",q);
+      while(d.length>1300000&&q>0.3){ q-=0.1; d=c.toDataURL("image/jpeg",q); }
+      res(d);
+    };
+    img.onerror=function(){ rej(new Error("图片读取失败")); };
+    img.src=URL.createObjectURL(file);
+  });
+}
+var AI_PROXY=SB_URL+"/functions/v1/ai-proxy";
+function callZhipu(content,system){
+  var body=JSON.stringify({model:Array.isArray(content)?"glm-4v-flash":"glm-4-flash",
+    messages:[{role:"system",content:system},{role:"user",content:content}],temperature:0.4});
+  var pick=function(d){ return (d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||"（AI 没返回内容，再试一次）"; };
+  /* mode="sb"：调自家边缘函数。故意不带 Content-Type——
+     Supabase 网关的 CORS 预检 allow-headers 列表不含 content-type，
+     带上会导致预检失败（浏览器报 Failed to fetch）；函数端用 req.text() 读体，无需该头 */
+  var doFetch=function(url,mode){
+    var h={};
+    if(mode==="sb"){ h["Authorization"]="Bearer "+SB_KEY; h["apikey"]=SB_KEY; }
+    else if(ZHIPU_KEY){ h["Content-Type"]="application/json"; h["Authorization"]="Bearer "+ZHIPU_KEY; }
+    return fetch(url,{method:"POST",headers:h,body:body})
+      .then(function(res){
+        return res.json().then(function(j){
+          if(!res.ok){
+            var em=(j&&j.error&&j.error.message)||("接口返回 "+res.status+(res.status===404?"（边缘函数未部署）":res.status===429?"，稍等再试":res.status===401?"，密钥无效":""));
+            throw new Error(em);
+          }
+          return j;
+        });
+      });
+  };
+  /* 通道1：Supabase Edge Function 代理（部署后自动生效，密钥在服务端）
+     通道2：corsfix 公共中转（仅限本地开发调试，正式域名会 403）
+     通道3：浏览器直连智谱（仅对 CORS 放行的环境生效） */
+  return doFetch(AI_PROXY,"sb").then(pick)
+  .catch(function(e1){
+    console.warn("Edge Function 通道失败（可能未部署）:",e1&&e1.message);
+    return doFetch("https://proxy.corsfix.com/?"+ZHIPU_URL,"zhipu").then(pick)
+    .catch(function(e2){
+      console.warn("corsfix 中转失败:",e2&&e2.message);
+      return doFetch(ZHIPU_URL,"zhipu").then(pick)
+      .catch(function(){
+        throw new Error("AI 通道全部失败。请按《部署修复说明》第 2 步在 Supabase 部署 ai-proxy 边缘函数（约 3 分钟，一次性操作）");
+      });
+    });
+  });
+}
+
+/* ================= 页面切换 ================= */
+function go(v){
+  document.querySelectorAll(".view").forEach(function(el){ el.classList.remove("active"); });
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll(".tabbar button").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-v")===v); });
+  var immersive=(v==="chat"||v==="solve");
+  document.querySelector(".head").style.display=immersive?"none":"";
+  document.querySelector(".camera-fab").style.display=(v==="home"||v==="pk"||v==="forum"||v==="mine"||v==="quiz"||v==="game"||v==="correct")?"":"none";
+  if(v==="chat") layoutChat(); else document.getElementById("view-chat").style.height="";
+  if(v==="mine") renderMistakes();
+  if(v==="pk") showRank();
+  if(v==="home") refreshStats();
+  if(v==="chat") renderChat();
+  if(v==="forum") renderForum();
+  if(v==="game") drawBoard();
+  window.scrollTo(0,0);
+}
+function layoutChat(){
+  var vc=document.getElementById("view-chat"), tb=document.querySelector(".tabbar");
+  if(!vc.classList.contains("active")) return;
+  vc.style.height=(window.innerHeight-tb.offsetHeight)+"px";
+}
+window.addEventListener("resize",layoutChat);
+/* 关键：必须在用户点击的手势内同步调用 .click()，
+   不能套 setTimeout——异步会丢失手势授权，手机上相机就不弹了 */
+function pickAndSolve(){
+  go("solve");
+  document.getElementById("solveFile").click();
+}
+
+/* ================= 拍照解题 / 作业检查 ================= */
+var solveImg=null, correctImg=null;
+function onSolveFile(){
+  var f=this.files[0]; if(!f) return;
+  compressImage(f).then(function(d){
+    solveImg=d;
+    var pv=document.getElementById("solvePreview");
+    pv.src=d; pv.style.display="block";
+    document.getElementById("zybEmpty").style.display="none";
+    startSolve();
+  }).catch(function(e){ document.getElementById("solveErr").textContent=e.message; });
+}
+document.getElementById("solveFile").addEventListener("change",onSolveFile);
+document.getElementById("solveAlbum").addEventListener("change",onSolveFile);
+document.getElementById("correctFile").addEventListener("change",function(){
+  var f=this.files[0]; if(!f) return;
+  compressImage(f).then(function(d){ correctImg=d; var pv=document.getElementById("correctPreview"); pv.src=d; pv.style.display="block"; }).catch(function(e){ document.getElementById("correctErr").textContent=e.message; });
+});
+var lastSolveText="";
+function setSolveLoading(on){
+  document.getElementById("solveLoading").classList.toggle("show",on);
+  var b=document.getElementById("solveBtn");
+  b.disabled=on; b.textContent=on?"AI 讲解中…":"开始讲解";
+  var c=document.getElementById("solveCamBtn"); if(c) c.disabled=on;
+}
+function startSolve(){
+  var err=document.getElementById("solveErr"),out=document.getElementById("solveOut");
+  err.textContent="";
+  var content=document.getElementById("solveText").value.trim();
+  if(!content&&!solveImg) return alert("请先拍照，或在下方输入题目");
+  try{ useQuota(); }catch(e){ err.textContent=e.message; return; }
+  setSolveLoading(true);
+  if(!content&&solveImg) content=[{type:"image_url",image_url:{url:solveImg}},{type:"text",text:"识别图中题目并分步骤讲解，语言简单易懂"}];
+  callZhipu(content,"你是耐心的小学老师，分步骤讲题，一步一步来，语言简单易懂。")
+  .then(function(a){
+    lastSolveText=a;
+    out.innerHTML='<div class="card zyb-result"><div class="zyb-badge">📝 AI 题目解析</div><div class="item">'+esc(a)+'</div>'+
+      '<div class="zyb-acts"><button class="zyb-act primary" onclick="saveSolveToMistake()">📥 加入错题本</button>'+
+      '<button class="zyb-act" onclick="retrySolve()">📷 再拍一题</button></div></div>';
+    document.getElementById("solveText").value="";
+    addPoints(2); toast("积分 +2");
+  })
+  .catch(function(e){ err.textContent=e.message; })
+  .then(function(){ setSolveLoading(false); });
+}
+function saveSolveToMistake(){
+  if(!lastSolveText) return;
+  var total=localGet("mistakes",[]);
+  total.unshift({q:lastSolveText.slice(0,120),time:Date.now()});
+  localSet("mistakes",total.slice(0,200)); saveUserData();
+  toast("已加入错题本，可到「我的」查看 ✓");
+}
+function retrySolve(){
+  solveImg=null; lastSolveText="";
+  var pv=document.getElementById("solvePreview"); pv.src=""; pv.style.display="none";
+  document.getElementById("zybEmpty").style.display="";
+  document.getElementById("solveOut").innerHTML="";
+  document.getElementById("solveFile").value="";
+  document.getElementById("solveAlbum").value="";
+}
+function startCorrect(){
+  var btn=document.getElementById("correctBtn"),err=document.getElementById("correctErr"),out=document.getElementById("correctOut");
+  err.textContent="";
+  try{ useQuota(); }catch(e){ err.textContent=e.message; return; }
+  if(!correctImg){ alert("请先拍一张作业照片"); return; }
+  btn.disabled=true; btn.textContent="AI 批改中…";
+  callZhipu([{type:"image_url",image_url:{url:correctImg}},{type:"text",text:"这是学生的一页作业。逐题判断对错，按此格式输出：\n1. ✅ 对\n2. ❌ 错：答成了42，正确答案是48\n最后一行：共X题，对Y题"}],"你是小学老师，逐题批改作业，只输出对错和简短错因。")
+  .then(function(r){
+    out.innerHTML='<div class="item">'+esc(r)+"</div>";
+    var lines=r.split("\n"), wrongs=lines.filter(function(l){return l.indexOf("❌")>=0;}), sum=lines.filter(function(l){return /共\d+题/.test(l);})[0]||"";
+    var total=localGet("mistakes",[]);
+    wrongs.forEach(function(l){ total.unshift({q:l.trim(),time:Date.now()}); });
+    localSet("mistakes",total.slice(0,200)); saveUserData();
+    var m=sum.match(/对(\d+)/); if(m&&parseInt(m[1],10)>0){ addPoints(parseInt(m[1],10)); toast("做对加分 +"+m[1]); }
+  }).catch(function(e){ err.textContent=e.message; })
+  .then(function(){ btn.disabled=false; btn.textContent="开始批改"; });
+}
+
+/* ================= AI 答疑 ================= */
+var chatTyping=false;
+function chatAvatarMe(){ return account?(ROLE_ICONS[account.role]||"🐣"):"🐣"; }
+function renderChat(){
+  var log=localGet("chatHis",[]), box=document.getElementById("chatLog");
+  if(!log.length&&!chatTyping){
+    box.innerHTML='<div class="chat-empty">👋 你好，我是 AI 学霸老师<br>语文 · 数学 · 英语，课内问题随时问我</div>';
+    return;
+  }
+  var html="";
+  log.forEach(function(m){
+    var me=m.role==="me";
+    html+='<div class="chat-row '+(me?"me":"ai")+'">'+
+      '<div class="c-avatar">'+(me?chatAvatarMe():"🤖")+'</div>'+
+      '<div class="c-bubble">'+esc(m.text)+'</div></div>';
+  });
+  if(chatTyping){
+    html+='<div class="chat-row ai"><div class="c-avatar">🤖</div>'+
+      '<div class="c-bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>';
+  }
+  box.innerHTML=html;
+  box.scrollTop=box.scrollHeight;
+}
+function clearChat(){ if(confirm("清空全部对话记录？")){ localSet("chatHis",[]); chatTyping=false; renderChat(); toast("对话已清空"); } }
+function sendChat(){
+  var input=document.getElementById("chatInput"),btn=document.getElementById("chatBtn");
+  var q=(input.value||"").trim(); if(!q) return;
+  try{ useQuota(); }catch(e){ toast(e.message); return; }
+  var log=localGet("chatHis",[]);
+  log.push({role:"me",text:q,time:Date.now()});
+  localSet("chatHis",log.slice(-50)); saveUserData();
+  input.value=""; input.style.height="auto";
+  btn.disabled=true;
+  chatTyping=true; renderChat();
+  callZhipu(q,"你是中小学生的 AI 学习助手，回答课内问题，语言简单易懂。")
+  .then(function(a){ log=localGet("chatHis",[]); log.push({role:"ai",text:a,time:Date.now()}); localSet("chatHis",log.slice(-50)); saveUserData(); })
+  .catch(function(e){ toast(e.message); })
+  .then(function(){ chatTyping=false; btn.disabled=false; renderChat(); });
+}
+
+/* ================= 题库与出题 ================= */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+var POEMS=[
+  {q:"床前明月光",a:"疑是地上霜"},{q:"春眠不觉晓",a:"处处闻啼鸟"},{q:"锄禾日当午",a:"汗滴禾下土"},
+  {q:"白日依山尽",a:"黄河入海流"},{q:"举头望明月",a:"低头思故乡"},{q:"离离原上草",a:"一岁一枯荣"},
+  {q:"小时不识月",a:"呼作白玉盘"},{q:"两岸猿声啼不住",a:"轻舟已过万重山"},{q:"欲穷千里目",a:"更上一层楼"},
+  {q:"野火烧不尽",a:"春风吹又生"},{q:"谁知盘中餐",a:"粒粒皆辛苦"},{q:"飞流直下三千尺",a:"疑是银河落九天"},
+  {q:"夜来风雨声",a:"花落知多少"},{q:"遥知不是雪",a:"为有暗香来"},{q:"不知细叶谁裁出",a:"二月春风似剪刀"},
+  {q:"桃花潭水深千尺",a:"不及汪伦送我情"},{q:"孤帆远影碧空尽",a:"唯见长江天际流"},{q:"停车坐爱枫林晚",a:"霜叶红于二月花"},
+  {q:"日照香炉生紫烟",a:"遥看瀑布挂前川"},{q:"湖光秋月两相和",a:"潭面无风镜未磨"},{q:"小荷才露尖尖角",a:"早有蜻蜓立上头"},
+  {q:"墙角数枝梅",a:"凌寒独自开"},{q:"危楼高百尺",a:"手可摘星辰"},{q:"天苍苍 野茫茫",a:"风吹草低见牛羊"},
+  {q:"独在异乡为异客",a:"每逢佳节倍思亲"},{q:"海内存知己",a:"天涯若比邻"},{q:"但愿人长久",a:"千里共婵娟"},
+  {q:"大漠孤烟直",a:"长河落日圆"},{q:"会当凌绝顶",a:"一览众山小"},{q:"落霞与孤鹜齐飞",a:"秋水共长天一色"}
+];
+var WORDS1=[["cat","猫"],["dog","狗"],["apple","苹果"],["book","书"],["sun","太阳"],["moon","月亮"],["egg","鸡蛋"],["fish","鱼"],["tree","树"],["star","星星"],["ball","球"],["cake","蛋糕"],["bird","鸟"],["door","门"],["milk","牛奶"],["hand","手"]];
+var WORDS2=[["beautiful","美丽的"],["important","重要的"],["difference","不同"],["knowledge","知识"],["language","语言"],["medicine","药"],["nature","自然"],["picture","图画"],["question","问题"],["science","科学"],["teacher","老师"],["weather","天气"],["holiday","假期"],["morning","早晨"],["dinner","晚餐"],["window","窗户"]];
+function shuffleWith(arr,rng){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(rng()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function genQuestions(mode,grade,seed){
+  var rng=mulberry32(seed), qs=[];
+  if(mode==="poem"){
+    shuffleWith(POEMS.map(function(_,i){return i;}),rng).slice(0,10).forEach(function(i){
+      var p=POEMS[i], d=shuffleWith(POEMS.filter(function(_,j){return j!==i;}),rng).slice(0,3).map(function(x){return x.a;});
+      var opts=shuffleWith([p.a].concat(d),rng);
+      qs.push({q:p.q+" ——下一句是？",opts:opts,ans:opts.indexOf(p.a)});
+    });
+  } else if(mode==="word"){
+    var bank=grade<=3?WORDS1:(grade<=6?WORDS1.concat(WORDS2):WORDS2);
+    shuffleWith(bank.map(function(_,i){return i;}),rng).slice(0,10).forEach(function(i){
+      var w=bank[i], d=shuffleWith(bank.filter(function(_,j){return j!==i;}),rng).slice(0,3).map(function(x){return x[1];});
+      var opts=shuffleWith([w[1]].concat(d),rng);
+      qs.push({q:w[0]+" 的意思是？",opts:opts,ans:opts.indexOf(w[1])});
+    });
+  } else {
+    for(var k=0;k<10;k++){
+      var a,b,ans,txt,t;
+      if(grade<=2){ a=1+Math.floor(rng()*20); b=1+Math.floor(rng()*20); if(rng()<0.5){txt=a+" + "+b+" = ?";ans=a+b;} else {if(b>a){t=a;a=b;b=t;} txt=a+" − "+b+" = ?";ans=a-b;} }
+      else if(grade<=4){ if(rng()<0.5){ a=2+Math.floor(rng()*9); b=2+Math.floor(rng()*9); txt=a+" × "+b+" = ?"; ans=a*b; } else { b=2+Math.floor(rng()*9); ans=2+Math.floor(rng()*9); a=ans*b; txt=a+" ÷ "+b+" = ?"; } }
+      else if(grade<=6){ var nu=1+Math.floor(rng()*9), de=2+Math.floor(rng()*7), m=1+Math.floor(rng()*5); txt=m+" × "+nu+"/"+de+" = ?（约分前）"; ans=m*nu+"/"+de; }
+      else { a=2+Math.floor(rng()*6); b=2+Math.floor(rng()*3); txt="(-"+a+")² − "+b+"² = ?"; ans=a*a-b*b; }
+      var pool=[ans], guard=0;
+      while(pool.length<4&&guard++<60){ var d2=ans+(Math.floor(rng()*13)-6); if(d2!==ans&&pool.indexOf(d2)<0) pool.push(d2); }
+      if(pool.length<4) pool.push(ans+10,ans-10,ans+7);
+      var opts=shuffleWith(pool.slice(0,4),rng);
+      qs.push({q:txt,opts:opts.map(String),ans:opts.indexOf(ans)});
+    }
+  }
+  return qs;
+}
+
+/* ================= PK（对战电脑同学） ================= */
+var quiz={qs:[],cur:0,score:0,timer:null,sec:0,compScore:0};
+var MODE_NAMES={math:"数学速算",poem:"古诗词",word:"单词对对碰"};
+function enterPk(mode){
+  var grade=getGrade();
+  var seed=Math.floor(Math.random()*1e9);
+  quiz.qs=genQuestions(mode,grade,seed);
+  quiz.cur=0; quiz.score=0;
+  var rng=mulberry32(seed^0x9e3779b9);
+  var acc=grade<=3?0.78:(grade<=6?0.72:0.66);
+  quiz.compScore=0;
+  for(var i=0;i<10;i++) if(rng()<acc) quiz.compScore++;
+  document.getElementById("quizOpp").textContent="电脑同学 ?（"+(MODE_NAMES[mode]||"挑战")+"）";
+  document.getElementById("quizErr").textContent="";
+  go("quiz");
+  showQuestion();
+}
+function showQuestion(){
+  if(quiz.cur>=quiz.qs.length) return endQuiz();
+  var q=quiz.qs[quiz.cur];
+  document.getElementById("quizQ").textContent=q.q;
+  document.getElementById("quizNo").textContent="第 "+(quiz.cur+1)+"/10 题";
+  document.getElementById("quizMe").textContent="我 "+quiz.score;
+  if(quiz.cur>0) document.getElementById("quizOpp").textContent="电脑同学 "+Math.round(quiz.compScore*quiz.cur/10)+"（进行中）";
+  var box=document.getElementById("quizOpts"); box.innerHTML="";
+  q.opts.forEach(function(o,i){
+    var b=document.createElement("button");
+    b.className="opt"; b.textContent=o;
+    b.onclick=function(){ answer(i); };
+    box.appendChild(b);
+  });
+  quiz.sec=12;
+  document.getElementById("quizTimer").textContent=quiz.sec;
+  clearInterval(quiz.timer);
+  quiz.timer=setInterval(function(){
+    quiz.sec--;
+    document.getElementById("quizTimer").textContent=Math.max(0,quiz.sec);
+    if(quiz.sec<=0) answer(-1);
+  },1000);
+}
+function answer(i){
+  if(quiz.cur>=quiz.qs.length) return;
+  clearInterval(quiz.timer);
+  var q=quiz.qs[quiz.cur];
+  document.querySelectorAll("#quizOpts .opt").forEach(function(b,j){
+    if(j===q.ans) b.classList.add("right");
+    else if(j===i) b.classList.add("wrong");
+  });
+  if(i===q.ans) quiz.score++;
+  quiz.cur++;
+  setTimeout(showQuestion,700);
+}
+function endQuiz(){
+  var win=quiz.score>quiz.compScore, draw=quiz.score===quiz.compScore;
+  document.getElementById("quizQ").textContent=win?"🎉 你赢了！":(draw?"平局！":"惜败！电脑同学更强");
+  document.getElementById("quizNo").textContent="我 "+quiz.score+" : 电脑 "+quiz.compScore;
+  document.getElementById("quizOpts").innerHTML="";
+  document.getElementById("quizTimer").textContent="--";
+  document.getElementById("quizMe").textContent="我 "+quiz.score;
+  document.getElementById("quizOpp").textContent="电脑同学 "+quiz.compScore;
+  addPoints(quiz.score+(win?10:0)+(quiz.score===10?5:0));
+  toast(win?"对战胜利！":"再来一局！");
+  var back=document.createElement("button");
+  back.className="btn"; back.textContent="再来一局";
+  back.onclick=function(){ go("pk"); };
+  document.getElementById("quizOpts").appendChild(back);
+}
+
+/* ================= 五子棋 ================= */
+var N=15, board=[], gameover=false, humanC=1, aiC=2, cv, ctx, CELL;
+function resetGame(){
+  board=[];
+  for(var i=0;i<N;i++) board.push(new Array(N).fill(0));
+  gameover=false;
+  document.getElementById("gameStatus").textContent="轮到你落子（黑棋）";
+  document.getElementById("gameResult").textContent="";
+  drawBoard();
+}
+function drawBoard(){
+  cv=document.getElementById("board"); ctx=cv.getContext("2d");
+  CELL=cv.width/(N+1);
+  ctx.fillStyle="#e8c88f"; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle="#8a6d3b"; ctx.lineWidth=1;
+  for(var i=1;i<=N;i++){
+    ctx.beginPath(); ctx.moveTo(CELL,i*CELL); ctx.lineTo(N*CELL,i*CELL); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(i*CELL,CELL); ctx.lineTo(i*CELL,N*CELL); ctx.stroke();
+  }
+  [[4,4],[4,12],[12,4],[12,12],[8,8]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0]*CELL,p[1]*CELL,3,0,7); ctx.fillStyle="#8a6d3b"; ctx.fill(); });
+  for(var x=1;x<=N;x++) for(var y=1;y<=N;y++) if(board[x-1]&&board[x-1][y-1]) drawStone(x,y,board[x-1][y-1]);
+}
+function drawStone(x,y,c){
+  ctx.beginPath(); ctx.arc(x*CELL,y*CELL,CELL*0.42,0,7);
+  ctx.fillStyle=c===1?"#222":"#fff"; ctx.fill();
+  ctx.strokeStyle="#555"; ctx.stroke();
+}
+(function(){ setTimeout(function(){
+  var el=document.getElementById("board");
+  if(el) el.addEventListener("click",function(e){
+    if(gameover||!board.length) return;
+    var rect=el.getBoundingClientRect(), scale=el.width/rect.width;
+    var x=Math.round((e.clientX-rect.left)*scale/CELL), y=Math.round((e.clientY-rect.top)*scale/CELL);
+    if(x<1||x>N||y<1||y>N||board[x-1][y-1]) return;
+    board[x-1][y-1]=humanC; drawStone(x,y,humanC);
+    if(checkWin(x-1,y-1,humanC)) return endGomoku(true,"🎉 你赢了！积分 +10");
+    document.getElementById("gameStatus").textContent="电脑思考中…";
+    setTimeout(function(){
+      var mv=aiMove();
+      if(mv){ board[mv[0]][mv[1]]=aiC; drawStone(mv[0]+1,mv[1]+1,aiC); if(checkWin(mv[0],mv[1],aiC)) return endGomoku(false,"电脑赢了，再来一局报仇！"); }
+      if(!gameover) document.getElementById("gameStatus").textContent="轮到你落子（黑棋）";
+    },250);
+  });
+},300); })();
+function endGomoku(win,msg){
+  gameover=true;
+  document.getElementById("gameStatus").textContent="本局结束";
+  document.getElementById("gameResult").textContent=msg;
+  if(win) addPoints(10);
+}
+function checkWin(x,y,c){
+  var dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  for(var d=0;d<4;d++){
+    var cnt=1,s,nx,ny;
+    for(s=1;s<=4;s++){ nx=x+dirs[d][0]*s; ny=y+dirs[d][1]*s; if(nx<0||ny<0||nx>=N||ny>=N||board[nx][ny]!==c) break; cnt++; }
+    for(s=1;s<=4;s++){ nx=x-dirs[d][0]*s; ny=y-dirs[d][1]*s; if(nx<0||ny<0||nx>=N||ny>=N||board[nx][ny]!==c) break; cnt++; }
+    if(cnt>=5) return true;
+  }
+  return false;
+}
+function aiMove(){
+  var cands=[];
+  for(var x=0;x<N;x++) for(var y=0;y<N;y++){
+    if(board[x][y]) continue;
+    var near=false;
+    for(var dx=-2;dx<=2&&!near;dx++) for(var dy=-2;dy<=2;dy++){
+      var nx=x+dx, ny=y+dy;
+      if(nx>=0&&ny>=0&&nx<N&&ny<N&&board[nx][ny]){ near=true; break; }
+    }
+    if(near) cands.push([x,y]);
+  }
+  if(!cands.length) return [7,7];
+  var best=null,bestScore=-1;
+  cands.forEach(function(p){
+    var sc=lineScore(p[0],p[1],aiC)*1.1+lineScore(p[0],p[1],humanC);
+    if(sc>bestScore){ bestScore=sc; best=p; }
+  });
+  return best;
+}
+function lineScore(x,y,c){
+  var dirs=[[1,0],[0,1],[1,1],[1,-1]], total=0;
+  for(var d=0;d<4;d++){
+    var cnt=1,openEnds=0,s,nx,ny;
+    for(s=1;s<=4;s++){ nx=x+dirs[d][0]*s; ny=y+dirs[d][1]*s; if(nx<0||ny<0||nx>=N||ny>=N) break; if(board[nx][ny]===c) cnt++; else { if(board[nx][ny]===0) openEnds++; break; } }
+    for(s=1;s<=4;s++){ nx=x-dirs[d][0]*s; ny=y-dirs[d][1]*s; if(nx<0||ny<0||nx>=N||ny>=N) break; if(board[nx][ny]===c) cnt++; else { if(board[nx][ny]===0) openEnds++; break; } }
+    if(cnt>=5) total+=100000;
+    else if(cnt===4&&openEnds>=1) total+=10000;
+    else if(cnt===3&&openEnds===2) total+=1000;
+    else if(cnt===3&&openEnds===1) total+=100;
+    else if(cnt===2&&openEnds===2) total+=50;
+    total+=cnt;
+  }
+  return total;
+}
+
+/* ================= 学习论坛（Supabase 全站版） ================= */
+var BAD_WORDS=["微信","QQ","qq","加我","联系方式","电话","转账","红包","刷单","兼职","色情","赌博","代考","答案出售","卖答案","wx","VX","vx"];
+function sbGetPosts(){
+  return fetch(SB_URL+"/rest/v1/posts?select=*&order=created_at.desc&limit=50",{headers:sbHeaders()})
+    .then(function(r){ if(!r.ok) throw new Error("读取失败 "+r.status); return r.json(); });
+}
+function sbInsertPost(p){
+  return fetch(SB_URL+"/rest/v1/posts",{
+    method:"POST", headers:sbHeaders({"Prefer":"return=minimal"}), body:JSON.stringify(p)
+  }).then(function(r){ if(!r.ok) throw new Error("发布失败 "+r.status); });
+}
+function sbUpdatePost(id,fields){
+  return fetch(SB_URL+"/rest/v1/posts?id=eq."+encodeURIComponent(id),{
+    method:"PATCH", headers:sbHeaders({"Prefer":"return=minimal"}), body:JSON.stringify(fields)
+  }).then(function(r){ if(!r.ok) throw new Error("更新失败 "+r.status); });
+}
+function sbDeletePost(id){
+  return fetch(SB_URL+"/rest/v1/posts?id=eq."+encodeURIComponent(id),{
+    method:"DELETE", headers:sbHeaders()
+  }).then(function(r){ if(!r.ok) throw new Error("删除失败 "+r.status); });
+}
+function hasBadWord(text){
+  for(var i=0;i<BAD_WORDS.length;i++) if(text.indexOf(BAD_WORDS[i])>=0) return true;
+  return false;
+}
+function displayName(){ return account?account.name:"游客"; }
+function renderForum(){
+  var box=document.getElementById("forumList");
+  box.innerHTML='<div class="tip" style="text-align:center;margin-top:12px">帖子加载中…</div>';
+  sbGetPosts().then(function(list){
+    if(!list.length){ box.innerHTML='<div class="tip" style="text-align:center;margin-top:12px">还没有帖子，发第一帖！</div>'; return; }
+    box.innerHTML=list.map(function(p){
+      var cmts=(p.comments||[]).map(function(c){ return '<div style="background:#f6f8fa;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:12px"><b>'+esc(c.who)+":</b>"+esc(c.text)+"</div>"; }).join("");
+      return '<div class="item"><b>'+esc(p.title)+"</b><div>"+esc(p.body)+"</div>"+
+        '<div style="display:flex;gap:14px;margin-top:8px;align-items:center;flex-wrap:wrap">'+
+        '<span class="tip" style="margin:0">'+(ROLE_ICONS[p.role]||"")+" "+esc(p.author||"同学")+" · "+new Date(p.created_at).toLocaleDateString()+"</span>"+
+        '<button style="font-size:12.5px;color:var(--orange);font-weight:700" onclick="likePost(\''+p.id+'\')">👍 '+(p.likes||0)+"</button>"+
+        '<button style="font-size:12.5px;color:var(--main-d);font-weight:700" onclick="toggleCmt(\''+p.id+'\')">💬 评论</button>'+
+        '<button style="font-size:12px;color:var(--red)" onclick="deletePost(\''+p.id+'\')">删除</button></div>'+
+        cmts+'<div id="cmt_'+p.id+'" style="display:none;margin-top:8px"><input id="cmtin_'+p.id+'" placeholder="写评论…" maxlength="100" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px"><button class="btn" style="padding:8px;margin-top:6px;font-size:13px" onclick="addCmt(\''+p.id+'\')">发送评论</button></div></div>';
+    }).join("");
+  }).catch(function(e){
+    box.innerHTML='<div class="err">论坛加载失败：'+esc(e.message)+"</div>";
+  });
+}
+function likePost(id){
+  sbGetPosts().then(function(list){
+    var p=list.filter(function(x){return x.id===id;})[0]; if(!p) return;
+    return sbUpdatePost(id,{likes:(p.likes||0)+1});
+  }).then(renderForum).catch(function(e){ toast(e.message); });
+}
+function toggleCmt(id){
+  var el=document.getElementById("cmt_"+id);
+  if(el) el.style.display=el.style.display==="none"?"block":"none";
+}
+function addCmt(id){
+  var input=document.getElementById("cmtin_"+id), text=(input.value||"").trim();
+  if(!text) return;
+  if(hasBadWord(text)){ toast("评论里有不合适的内容，改改再发"); return; }
+  sbGetPosts().then(function(list){
+    var p=list.filter(function(x){return x.id===id;})[0]; if(!p) throw new Error("帖子不存在");
+    var cmts=p.comments||[];
+    cmts.push({who:displayName(),text:text});
+    return sbUpdatePost(id,{comments:cmts});
+  }).then(function(){ renderForum(); toast("评论成功"); })
+  .catch(function(e){ toast(e.message); });
+}
+function deletePost(id){
+  var pwd=prompt("请输入删帖密码：");
+  if(pwd===null) return;
+  if(pwd!==ADMIN_DELETE_PWD){ toast("密码不对"); return; }
+  sbDeletePost(id).then(function(){ renderForum(); toast("已删除"); })
+  .catch(function(e){ toast(e.message); });
+}
+function submitPost(){
+  if(!account){ toast("请先到「我的」注册登录后再发帖"); go("mine"); return; }
+  var title=(document.getElementById("postTitle").value||"").trim();
+  var body=(document.getElementById("postBody").value||"").trim();
+  var err=document.getElementById("postErr"), btn=document.getElementById("postBtn");
+  err.textContent="";
+  if(!title||!body){ err.textContent="标题和内容都要填哦"; return; }
+  if(hasBadWord(title)||hasBadWord(body)){ err.textContent="内容里有不合适的词，请修改后重发"; return; }
+  btn.disabled=true; btn.textContent="发布中…";
+  var p={id:"p"+Date.now(),title:title,body:body,author:account.name,role:account.role,likes:0,comments:[],created_at:Date.now()};
+  sbInsertPost(p).then(function(){
+    btn.disabled=false; btn.textContent="发布帖子";
+    document.getElementById("postTitle").value=""; document.getElementById("postBody").value="";
+    renderForum(); toast("发布成功，全站可见 ✓");
+  }).catch(function(e){
+    btn.disabled=false; btn.textContent="发布帖子";
+    err.textContent=e.message;
+  });
+}
+
+/* ================= 全站排行榜（含身份图标） ================= */
+function showRank(){
+  var box=document.getElementById("rankBox");
+  box.innerHTML='<div class="tip">加载中…</div>';
+  sbGet("user_data?select=user_key,nickname,role,points&points=gte.1&order=points.desc&limit=20").then(function(list){
+    if(!list.length){ box.innerHTML='<div class="tip">暂无上榜数据，去争霸赛赢积分！</div>'; return; }
+    box.innerHTML=list.map(function(it,i){
+      return '<div class="rank-item"><span class="no '+(i<3?"top":"")+'">'+(i+1)+'</span><span>'+(ROLE_ICONS[it.role]||"🐣")+'</span><span class="nm">'+esc(it.nickname||"同学")+'</span><span class="sc">'+(it.points||0)+"</span></div>";
+    }).join("");
+  }).catch(function(e){ box.innerHTML='<div class="tip">排行榜加载失败：'+esc(e.message)+"</div>"; });
+}
+
+/* ================= 错题本 ================= */
+function renderMistakes(){
+  var list=localGet("mistakes",[]), box=document.getElementById("mistakeList");
+  if(!list.length){ box.innerHTML='<div class="tip">还没有错题，去「作业检查」试试～</div>'; return; }
+  box.innerHTML=list.map(function(m){ return '<div class="item">'+esc(m.q)+'<div class="tip">'+new Date(m.time).toLocaleDateString()+"</div></div>"; }).join("");
+}
+function clearMistakes(){ if(confirm("确定清空？")){ localSet("mistakes",[]); saveUserData(); renderMistakes(); } }
+
+/* ================= 启动 ================= */
+account=localGet("account",null);
+if(account){ getUserKey(); renderAccountCard(); loadUserData(); }
+else renderAccountCard();
+resetGame();
+saveQuota();
+refreshStats();
+renderChat();
+(function(){
+  var ci=document.getElementById("chatInput");
+  ci.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); sendChat(); } });
+  ci.addEventListener("input",function(){ this.style.height="auto"; this.style.height=Math.min(this.scrollHeight,110)+"px"; });
+})();
+</script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->
